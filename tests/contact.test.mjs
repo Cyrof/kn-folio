@@ -24,6 +24,7 @@ function loadContactRoute({
 } = {}) {
     const requests = [];
     const logs = [];
+    const contactStatuses = [];
     const source = fs.readFileSync(
         new URL("../app/api/contact/route.tsx", import.meta.url),
         "utf8",
@@ -68,9 +69,26 @@ function loadContactRoute({
                 },
             );
         },
-        require: loadModule,
+        require(id) {
+            if (id === "../../metrics") {
+                return {
+                    recordContactResponse(status) {
+                        contactStatuses.push(status);
+                    },
+                };
+            }
+            return loadModule(id);
+        },
     });
-    return { POST: loaded.exports.POST, requests, logs };
+    return {
+        async POST(request) {
+            const response = await loaded.exports.POST(request);
+            assert.deepEqual(contactStatuses.splice(0), [response.status]);
+            return response;
+        },
+        requests,
+        logs,
+    };
 }
 
 function request(body) {

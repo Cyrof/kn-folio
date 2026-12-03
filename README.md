@@ -94,6 +94,7 @@ work, skills, and contact pages a consistent presentation.
 - Presents grouped skills with keyboard-accessible descriptions.
 - Shares personal background, travel, and photography on the about page.
 - Accepts contact messages through Resend, with a direct email link alongside the form.
+- Exports portfolio traffic, contact form outcomes, and process health metrics to Prometheus.
 - Provides responsive images, self-hosted fonts, page metadata, and a generated social preview.
 - Supports Docker packaging and a separate Kubernetes deployment managed in CyroStack.
 
@@ -226,6 +227,9 @@ RECIPIENT_EMAIL=your_personal@inbox.com
 
 # Optional: set before building for a different public domain.
 # SITE_URL=https://knfolio.cyrostack.dev
+
+# Optional: protect and enable the Prometheus endpoint.
+# METRICS_TOKEN=
 ```
 
 | Variable | Purpose | When Used |
@@ -234,6 +238,7 @@ RECIPIENT_EMAIL=your_personal@inbox.com
 | `CONTACT_FROM_EMAIL` | Sender address on the verified domain, optionally with a display name | Runtime, required for contact email |
 | `RECIPIENT_EMAIL` | Inbox that receives contact-form messages | Runtime, required for contact email |
 | `SITE_URL` | Public origin for canonical links and social image URLs; defaults to `https://knfolio.cyrostack.dev` | Build time, optional |
+| `METRICS_TOKEN` | Server-only bearer token that enables collection and scraping at `/metrics` | Runtime, optional |
 
 Follow the [Resend setup guide](docs/resend-setup.md) for domain verification,
 Cloudflare DNS, local delivery testing, and Kubernetes configuration. Resend is
@@ -367,6 +372,12 @@ migration order, Secret creation, chart changes, rollout, and delivery checks.
 
 The public hostname is `knfolio.cyrostack.dev`; ingress and TLS are configured
 in the deployment repository. This repository contains the application and Docker build.
+
+### Prometheus Metrics
+
+Set `METRICS_TOKEN` at runtime and configure Prometheus to scrape `/metrics` with
+that bearer token. The [metrics guide](docs/prometheus.md) includes local and
+CyroStack scrape configuration and ready-to-use PromQL queries for Grafana.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
