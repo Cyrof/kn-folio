@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-export async function POST(req: NextRequest) {
+import { recordContactResponse } from "../../metrics";
+
+async function sendContactMessage(req: NextRequest) {
     let input: unknown;
     try {
         input = await req.json();
@@ -106,4 +108,10 @@ export async function POST(req: NextRequest) {
             { status: timedOut ? 504 : 502 },
         );
     }
+}
+
+export async function POST(req: NextRequest) {
+    const response = await sendContactMessage(req);
+    recordContactResponse(response.status);
+    return response;
 }

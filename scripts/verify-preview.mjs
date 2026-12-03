@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 
 const origin = process.argv[2] || "http://127.0.0.1:4173";
 const publicOrigin = process.env.SITE_URL || "https://knfolio.cyrostack.dev";
+const metricsToken = process.env.METRICS_TOKEN?.trim();
 const data = JSON.parse(
     await readFile(new URL("../app/data/processed-data.json", import.meta.url)),
 );
@@ -147,6 +148,30 @@ const socialBytes = Buffer.from(await socialImage.arrayBuffer());
 assert.equal(socialBytes.readUInt32BE(16), 1200);
 assert.equal(socialBytes.readUInt32BE(20), 630);
 console.log("PASS social sharing image: 1200 × 630 PNG");
+
+async function scrapeMetrics() {
+    const response = await fetch(new URL("/metrics", origin), {
+        headers: { Authorization: `Bearer ${metricsToken}` },
+        signal: AbortSignal.timeout(10000),
+    });
+    assert.equal(response.status, 200);
+    assert.match(
+        response.headers.get("content-type"),
+        /^text\/plain; version=0\.0\.4/,
+    );
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    return new Map(
+        (await response.text())
+            .split("\n")
+            .filter((line) => line && !line.startsWith("#"))
+            .map((line) => {
+                const [name, value] = line.split(" ");
+                return [name, Number(value)];
+            }),
+    );
+}
+
+const before = metricsToken ? await scrapeMetrics() : null;
 const response = await fetch(new URL("/api/contact", origin), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -161,3 +186,53 @@ assert.equal(
 console.log(
     `PASS ${assets.size} local links/assets and contact validation; no email sent`,
 );
+
+if (before) {
+    const endpoint = new URL("/metrics", origin);
+    for (const headers of [
+        {},
+        { Authorization: `Bearer incorrect-${metricsToken}` },
+    ]) {
+        const response = await fetch(endpoint, {
+            headers,
+            signal: AbortSignal.timeout(10000),
+        });
+        assert.equal(response.status, 401);
+    }
+
+    function recordView(page, sessionStart, site = "same-origin") {
+        return fetch(new URL("/api/page-view", origin), {
+            method: "POST",
+            headers: {
+                "X-Knfolio-Page": page,
+                "X-Knfolio-Session-Start": sessionStart,
+                "Sec-Fetch-Site": site,
+            },
+            signal: AbortSignal.timeout(10000),
+        });
+    }
+
+    assert.equal((await recordView("/about", "1")).status, 204);
+    assert.equal((await recordView("/myWork", "0")).status, 204);
+    assert.equal(
+        (await recordView("/about?email=test@example.test", "1")).status,
+        400,
+    );
+    assert.equal((await recordView("/about", "invalid")).status, 400);
+    assert.equal((await recordView("/about", "1", "cross-site")).status, 403);
+
+    const after = await scrapeMetrics();
+    for (const [name, increase] of [
+        ['knfolio_sessions_total{page="/about"}', 1],
+        ['knfolio_sessions_total{page="/myWork"}', 0],
+        ['knfolio_page_views_total{page="/about"}', 1],
+        ['knfolio_page_views_total{page="/myWork"}', 1],
+        ['knfolio_contact_requests_total{status="4xx"}', 1],
+    ]) {
+        assert.equal(after.get(name) - before.get(name), increase, name);
+    }
+    assert.ok(after.get("process_resident_memory_bytes") > 0);
+    console.log(
+        "PASS Prometheus scrape authentication, traffic and contact counters, and process metrics",
+    );
+}

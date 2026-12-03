@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 
 import Footer from "./components/footer";
 import NavBar from "./components/navbar";
+import PageViewTracker from "./components/page-view-tracker";
 
 import "./globals.css";
 
@@ -63,6 +64,7 @@ export default function RootLayout({
                     {children}
                 </main>
                 <Footer />
+                <PageViewTracker />
             </body>
         </html>
     );

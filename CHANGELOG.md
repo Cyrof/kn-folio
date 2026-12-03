@@ -7,6 +7,10 @@ commit history.
 
 ## [Unreleased]
 
+### Added
+
+- Prometheus export for portfolio page views, anonymous browser-tab sessions, contact form outcomes, and Node.js process metrics.
+
 ## [v0.2.1] - 2026-11-12
 
 ### Added
