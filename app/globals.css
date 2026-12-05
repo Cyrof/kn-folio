@@ -286,6 +286,11 @@ main:focus {
         transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
         opacity 180ms ease;
 }
+.nav-actions {
+    display: flex;
+    gap: 12px;
+    flex-shrink: 0;
+}
 .nav-cta {
     display: flex;
     align-items: center;
@@ -296,9 +301,15 @@ main:focus {
     border-radius: 5px;
     padding: 10px 17px;
     min-height: 44px;
+    white-space: nowrap;
 }
 .nav-cta:hover {
     background: var(--sage);
+}
+.nav-resume {
+    gap: 8px;
+    border-color: var(--accent);
+    color: var(--accent-dark);
 }
 .menu-toggle {
     display: none;
@@ -1327,6 +1338,10 @@ main:focus {
     .container {
         width: calc(100% - 72px);
     }
+    .nav,
+    .nav-links {
+        gap: 20px;
+    }
     .hero {
         gap: 40px;
         padding-block: 65px;
@@ -1386,12 +1401,8 @@ main:focus {
     }
     .nav {
         min-height: 76px;
-        gap: 20px;
     }
-    .nav-links {
-        gap: 20px;
-    }
-    .nav-cta {
+    .nav-contact {
         display: none;
     }
     .hero {
@@ -1587,6 +1598,7 @@ main:focus {
     .menu-toggle {
         display: grid;
         place-items: center;
+        margin-inline-start: auto;
         min-width: 44px;
         min-height: 44px;
         border: 1px solid var(--line);

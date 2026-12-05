@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowUpRight, Download, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -169,10 +169,20 @@ export default function NavBar() {
                         }}
                     />
                 </div>
-                <Link href="/contact" className="nav-cta">
-                    Let&apos;s talk{" "}
-                    <ArrowUpRight size={16} aria-hidden="true" />
-                </Link>
+                <div className="nav-actions">
+                    <Link href="/contact" className="nav-cta nav-contact">
+                        Let&apos;s talk{" "}
+                        <ArrowUpRight size={16} aria-hidden="true" />
+                    </Link>
+                    <a
+                        className="nav-cta nav-resume"
+                        href="/keith-neo-resume.pdf"
+                        download="Keith-Neo-Resume.pdf"
+                    >
+                        Resume<span className="sr-only"> (download PDF)</span>
+                        <Download size={16} aria-hidden="true" />
+                    </a>
+                </div>
             </nav>
         </header>
     );
