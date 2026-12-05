@@ -41,6 +41,14 @@ for (const page of pages) {
     );
     assert.match(html, /href="#main-content"/, `${page}: skip link`);
     assert.match(html, /aria-current="page"/, `${page}: active navigation`);
+    const resumeLink = html.match(
+        /<a\b[^>]*\bhref="\/keith-neo-resume\.pdf"[^>]*>/,
+    )?.[0];
+    assert.match(
+        resumeLink ?? "",
+        /\sdownload="Keith-Neo-Resume\.pdf"/,
+        `${page}: resume download link`,
+    );
     assert.match(
         html,
         /<meta name="description" content="[^"]+"/,

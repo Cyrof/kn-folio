@@ -7,6 +7,12 @@ commit history.
 
 ## [Unreleased]
 
+## [v0.4.0] - 2026-12-05
+
+### Added
+
+- Resume PDF download from the main navigation.
+
 ## [v0.3.0] - 2026-12-03
 
 ### Added
