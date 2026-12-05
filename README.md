@@ -463,7 +463,7 @@ Hub secrets are no longer used. The separate `GH_PAT` credential used by
 - [x] Responsive images, local fonts, and social metadata.
 - [x] Contact delivery through Resend.
 - [x] Contact regression tests and production preview checks.
-- [ ] Resume download support, tracked separately in [#3](https://github.com/Cyrof/kn-folio/issues/3).
+- [x] Resume PDF download from the main navigation, tracked in [#3](https://github.com/Cyrof/kn-folio/issues/3).
 
 See the [open issues](https://github.com/Cyrof/kn-folio/issues) for planned work
 and known issues. Security review and remediation are tracked separately.
